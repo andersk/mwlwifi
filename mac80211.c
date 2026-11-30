@@ -147,6 +147,10 @@ static int mwl_mac80211_start(struct ieee80211_hw *hw)
 		rc = mwl_fwcmd_set_bftype(hw, priv->bf_type);
 		if (rc)
 			goto fwcmd_fail;
+		/* Not essential, so don't fail if the firmware refuses. */
+		if (mwl_fwcmd_set_txfail_limit(hw, SYSADPT_TXFAIL_LIMIT))
+			wiphy_warn(hw->wiphy,
+				   "failed to set the TX failure limit\n");
 	}
 
 	ieee80211_wake_queues(hw);

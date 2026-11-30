@@ -73,6 +73,8 @@
 #define HOSTCMD_CMD_SET_BFTYPE                  0x1155
 #define HOSTCMD_CMD_CAU_REG_ACCESS              0x1157
 #define HOSTCMD_CMD_GET_TEMP                    0x1159
+#define HOSTCMD_CMD_GET_CONSEC_TXFAIL_ADDR      0x1164
+#define HOSTCMD_CMD_SET_TXFAILLIMIT             0x1165
 #define HOSTCMD_CMD_SET_VHT_OPMODE              0x1168
 #define HOSTCMD_CMD_LED_CTRL                    0x1169
 #define HOSTCMD_CMD_GET_FW_REGION_CODE          0x116A
@@ -1074,6 +1076,18 @@ struct hostcmd_cmd_get_temp {
 	struct hostcmd_header cmd_hdr;
 	__le32 celcius;
 	__le32 raw_data;
+} __packed;
+
+/* HOSTCMD_CMD_GET_CONSEC_TXFAIL_ADDR */
+struct hostcmd_cmd_get_consec_txfail_addr {
+	struct hostcmd_header cmd_hdr;
+	u8 addr[ETH_ALEN];
+} __packed;
+
+/* HOSTCMD_CMD_SET_TXFAILLIMIT */
+struct hostcmd_cmd_set_txfaillimit {
+	struct hostcmd_header cmd_hdr;
+	__le32 txfaillimit;
 } __packed;
 
 /* HOSTCMD_CMD_LED_CTRL */

@@ -1057,6 +1057,9 @@ static irqreturn_t pcie_isr_ndp(struct ieee80211_hw *hw)
 		if (int_status & MACREG_A2HRIC_ACNT_HEAD_RDY)
 			ieee80211_queue_work(hw, &priv->account_handle);
 
+		if (int_status & MACREG_A2HRIC_CONSEC_TXFAIL)
+			ieee80211_queue_work(hw, &priv->txfail_handle);
+
 		if (int_status & MACREG_A2HRIC_RX_DONE_HEAD_RDY) {
 			if (!pcie_priv->is_rx_schedule) {
 				pcie_mask_int(pcie_priv,

@@ -65,6 +65,11 @@
 
 #define SYSADPT_AMSDU_FLUSH_TIME       HZ
 
+/* Consecutive TX failures to one station after which the firmware
+ * reports it (88W8964), as in the vendor driver.
+ */
+#define SYSADPT_TXFAIL_LIMIT           500
+
 #define SYSADPT_AMSDU_FRAGMENT_THRESHOLD 28
 
 #define SYSADPT_MAX_TID                8

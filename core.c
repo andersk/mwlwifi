@@ -698,6 +698,31 @@ static void mwl_account_handle(struct work_struct *work)
 	mwl_hif_process_account(priv->hw);
 }
 
+/* The firmware has failed to send SYSADPT_TXFAIL_LIMIT frames in a row
+ * to one station. TX status reports carry no ACK information, so this
+ * is the only way to notice a station that is gone; let hostapd decide
+ * whether to disconnect it.
+ */
+static void mwl_txfail_handle(struct work_struct *work)
+{
+	struct mwl_priv *priv =
+		container_of(work, struct mwl_priv, txfail_handle);
+	struct ieee80211_sta *sta;
+	u8 addr[ETH_ALEN];
+
+	if (mwl_fwcmd_get_consec_txfail_addr(priv->hw, addr))
+		return;
+
+	rcu_read_lock();
+	sta = ieee80211_find_sta_by_ifaddr(priv->hw, addr, NULL);
+	if (sta)
+		ieee80211_report_low_ack(sta, SYSADPT_TXFAIL_LIMIT);
+	else
+		wiphy_dbg(priv->hw->wiphy,
+			  "TX failures to unknown station %pM\n", addr);
+	rcu_read_unlock();
+}
+
 static void mwl_wds_check_handle(struct work_struct *work)
 {
 	struct mwl_priv *priv =
@@ -813,6 +838,11 @@ static int mwl_wl_init(struct mwl_priv *priv)
 
 	ieee80211_hw_set(hw, SUPPORTS_PER_STA_GTK);
 	ieee80211_hw_set(hw, MFP_CAPABLE);
+	/* The 88W8964 firmware reports stations that stop acknowledging
+	 * frames; see mwl_txfail_handle().
+	 */
+	if (priv->chip_type == MWL8964)
+		ieee80211_hw_set(hw, REPORTS_LOW_ACK);
 
 	hw->wiphy->flags |= WIPHY_FLAG_IBSS_RSN;
 	hw->wiphy->flags |= WIPHY_FLAG_HAS_CHANNEL_SWITCH;
@@ -858,6 +888,7 @@ static int mwl_wl_init(struct mwl_priv *priv)
 	INIT_WORK(&priv->heartbeat_handle, mwl_heartbeat_handle);
 	INIT_WORK(&priv->watchdog_ba_handle, mwl_watchdog_ba_events);
 	INIT_WORK(&priv->account_handle, mwl_account_handle);
+	INIT_WORK(&priv->txfail_handle, mwl_txfail_handle);
 	INIT_WORK(&priv->wds_check_handle, mwl_wds_check_handle);
 	INIT_WORK(&priv->chnl_switch_handle, mwl_chnl_switch_event);
 
@@ -1029,6 +1060,7 @@ static void mwl_wl_deinit(struct mwl_priv *priv)
 	mwl_thermal_unregister(priv);
 	cancel_work_sync(&priv->chnl_switch_handle);
 	cancel_work_sync(&priv->account_handle);
+	cancel_work_sync(&priv->txfail_handle);
 	cancel_work_sync(&priv->wds_check_handle);
 	cancel_work_sync(&priv->watchdog_ba_handle);
 	cancel_work_sync(&priv->heartbeat_handle);

@@ -320,6 +320,8 @@ struct mwl_priv {
 
 	struct work_struct account_handle;
 
+	struct work_struct txfail_handle;
+
 	bool wds_check;
 	struct work_struct wds_check_handle;
 	u8 wds_check_sta[ETH_ALEN];

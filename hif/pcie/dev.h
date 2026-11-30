@@ -245,7 +245,9 @@ struct pcie_dma_data {
 #define MACREG_A2HRIC_TX_DONE_HEAD_RDY     (1<<10)
 /* Records added to Accounting Ring */
 #define MACREG_A2HRIC_ACNT_HEAD_RDY        (1<<12)
-/* Buff removed from Rx Desc Ring */
+/* Buff removed from Rx Desc Ring; the vendor driver never handles it
+ * and uses this bit for MACREG_A2HRIC_CONSEC_TXFAIL instead.
+ */
 #define MACREG_A2HRIC_RX_DESC_TAIL_RDY     (1<<17)
 /* Buff added to Rx Done Ring */
 #define MACREG_A2HRIC_RX_DONE_HEAD_RDY     (1<<18)
@@ -253,6 +255,7 @@ struct pcie_dma_data {
 #define MACREG_A2HRIC_NEWDP_CHANNEL_SWITCH (1<<20)
 
 #define ISR_SRC_BITS_NDP     ((MACREG_A2HRIC_ACNT_HEAD_RDY) | \
+			      (MACREG_A2HRIC_CONSEC_TXFAIL) | \
 			      (MACREG_A2HRIC_RX_DONE_HEAD_RDY) | \
 			      (MACREG_A2HRIC_NEWDP_DFS)     | \
 			      (MACREG_A2HRIC_NEWDP_CHANNEL_SWITCH))
