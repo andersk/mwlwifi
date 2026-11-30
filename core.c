@@ -703,6 +703,10 @@ static void mwl_account_handle(struct work_struct *work)
  * is the only way to notice a station that is gone; let hostapd decide
  * whether to disconnect it.
  */
+unsigned int mwl_test_txfail_limit = SYSADPT_TXFAIL_LIMIT;
+module_param_named(test_txfail_limit, mwl_test_txfail_limit, uint, 0444);
+atomic_t mwl_test_txfail_irqs = ATOMIC_INIT(0);
+
 static void mwl_txfail_handle(struct work_struct *work)
 {
 	struct mwl_priv *priv =
@@ -710,8 +714,14 @@ static void mwl_txfail_handle(struct work_struct *work)
 	struct ieee80211_sta *sta;
 	u8 addr[ETH_ALEN];
 
-	if (mwl_fwcmd_get_consec_txfail_addr(priv->hw, addr))
+	if (mwl_fwcmd_get_consec_txfail_addr(priv->hw, addr)) {
+		wiphy_info(priv->hw->wiphy,
+			   "TEST txfail: GET_CONSEC_TXFAIL_ADDR failed (irqs %d)\n",
+			   atomic_read(&mwl_test_txfail_irqs));
 		return;
+	}
+	wiphy_info(priv->hw->wiphy, "TEST txfail: %pM (irqs %d)\n", addr,
+		   atomic_read(&mwl_test_txfail_irqs));
 
 	rcu_read_lock();
 	sta = ieee80211_find_sta_by_ifaddr(priv->hw, addr, NULL);

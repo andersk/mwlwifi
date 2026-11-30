@@ -18,6 +18,7 @@
 #include <linux/etherdevice.h>
 
 #include "sysadpt.h"
+extern unsigned int mwl_test_txfail_limit;
 #include "core.h"
 #include "utils.h"
 #include "hif/fwcmd.h"
@@ -148,7 +149,9 @@ static int mwl_mac80211_start(struct ieee80211_hw *hw)
 		if (rc)
 			goto fwcmd_fail;
 		/* Not essential, so don't fail if the firmware refuses. */
-		if (mwl_fwcmd_set_txfail_limit(hw, SYSADPT_TXFAIL_LIMIT))
+		wiphy_info(hw->wiphy, "TEST txfail: limit %u\n",
+			   mwl_test_txfail_limit);
+		if (mwl_fwcmd_set_txfail_limit(hw, mwl_test_txfail_limit))
 			wiphy_warn(hw->wiphy,
 				   "failed to set the TX failure limit\n");
 	}
